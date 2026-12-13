@@ -1,0 +1,40 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Reporte TPS ardutest_fixed</title><style>
+:root { color-scheme: light; }
+body { font-family: Segoe UI, Roboto, Arial, sans-serif; margin: 0; padding: 24px;
+       background: #f3f4f7; color: #1f2937; }
+h1 { margin: 0 0 4px; font-size: 22px; }
+h2 { margin: 24px 0 8px; font-size: 16px; color: #374151; }
+.subtle { color: #6b7280; font-size: 13px; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 999px;
+         font-weight: 600; font-size: 13px; letter-spacing: 0.3px; }
+.badge.pass  { background: #dcfce7; color: #166534; }
+.badge.fail  { background: #fee2e2; color: #991b1b; }
+.badge.error { background: #fef3c7; color: #92400e; }
+.card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px;
+        padding: 16px; margin-top: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.summary-grid .cell { background: #f9fafb; border: 1px solid #e5e7eb; padding: 10px 12px;
+                     border-radius: 8px; }
+.summary-grid .cell .k { font-size: 12px; color: #6b7280; }
+.summary-grid .cell .v { font-size: 15px; font-weight: 600; margin-top: 2px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+th { background: #f9fafb; color: #374151; font-weight: 600; }
+tr.pass  td { background: #f8fdf9; }
+tr.fail  td { background: #fef5f5; }
+tr.error td { background: #fffaf0; }
+code { font-family: Consolas, Monaco, monospace; font-size: 12px; background: #f3f4f6;
+       padding: 2px 5px; border-radius: 4px; }
+pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px;
+      overflow-x: auto; font-size: 12px; line-height: 1.5; }
+.footer { text-align: center; color: #9ca3af; font-size: 12px; margin-top: 24px; }
+</style></head><body><h1>Reporte de ejecución · ardutest_fixed <span class="badge pass">PASS</span></h1><div class='subtle'>Inicio: 2026-12-13T01:16:15.649060Z · Fin: 2026-12-13T01:16:16.267737Z</div><div class='card'><h2>Resumen</h2><div class='summary-grid'><div class='cell'><div class='k'>Pasos totales</div><div class='v'>12</div></div><div class='cell'><div class='k'>PASS</div><div class='v'>12</div></div><div class='cell'><div class='k'>FAIL</div><div class='v'>0</div></div><div class='cell'><div class='k'>ERROR</div><div class='v'>0</div></div><div class='cell'><div class='k'>Duración total (s)</div><div class='v'>0.618</div></div><div class='cell'><div class='k'>Generador</div><div class='v'>1.0</div></div><div class='cell'><div class='k'>Diccionario</div><div class='v'>1.0</div></div><div class='cell'><div class='k'>Fuente Excel</div><div class='v'>ardutest_fixed.hilproc.json</div></div></div></div><div class='card'><h2>Trazabilidad a requisitos</h2><table><thead><tr><th>Requisito</th><th>Pasos asociados</th><th>Estado</th></tr></thead><tbody><tr class='pass'><td>REQ-001</td><td>1, 2, 3</td><td><span class='badge pass'>PASS</span></td></tr><tr class='pass'><td>REQ-010</td><td>4, 5, 6, 7, 8, 9, 10, 11, 12</td><td><span class='badge pass'>PASS</span></td></tr></tbody></table></div><div class='card'><h2>Detalle por paso</h2><table><thead><tr><th>#</th><th>Comando</th><th>Parámetros</th><th>Requisito</th><th>Iter</th><th>Duración (s)</th><th>Estado</th><th>Detalle</th></tr></thead><tbody><tr class='pass'><td>1</td><td><code>ARDUINO_PING</code></td><td>-</td><td>REQ-001</td><td></td><td>0.0021</td><td><span class='badge pass'>PASS</span></td><td>Handshake</td></tr><tr class='pass'><td>2</td><td><code>ARDUINO_ID</code></td><td>store_as=&#x27;fw_id&#x27;</td><td>REQ-001</td><td></td><td>0.0035</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>3</td><td><code>VERIFY_CONTAINS</code></td><td>value_name=&#x27;fw_id&#x27;, substring=&#x27;HIL_DUT&#x27;</td><td>REQ-001</td><td></td><td>0.0001</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>4</td><td><code>ARDUINO_PIN_MODE</code></td><td>pin=13, mode=&#x27;OUT&#x27;</td><td>REQ-010</td><td></td><td>0.0020</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>5</td><td><code>ARDUINO_DWRITE</code></td><td>pin=13, value=True</td><td>REQ-010</td><td></td><td>0.0022</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>6</td><td><code>WAIT</code></td><td>seconds=0.3</td><td>REQ-010</td><td></td><td>0.3005</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>7</td><td><code>ARDUINO_DREAD</code></td><td>pin=13, store_as=&#x27;led_hi&#x27;</td><td>REQ-010</td><td></td><td>0.0023</td><td><span class='badge pass'>PASS</span></td><td>DREAD (no AREAD) para pines digitales</td></tr><tr class='pass'><td>8</td><td><code>VERIFY_EQUALS</code></td><td>value_name=&#x27;led_hi&#x27;, expected=1</td><td>REQ-010</td><td></td><td>0.0002</td><td><span class='badge pass'>PASS</span></td><td>LED encendido =&gt; latch=1</td></tr><tr class='pass'><td>9</td><td><code>ARDUINO_DWRITE</code></td><td>pin=13, value=False</td><td>REQ-010</td><td></td><td>0.0021</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>10</td><td><code>WAIT</code></td><td>seconds=0.3</td><td>REQ-010</td><td></td><td>0.3002</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>11</td><td><code>ARDUINO_DREAD</code></td><td>pin=13, store_as=&#x27;led_lo&#x27;</td><td>REQ-010</td><td></td><td>0.0022</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>12</td><td><code>VERIFY_EQUALS</code></td><td>value_name=&#x27;led_lo&#x27;, expected=0</td><td>REQ-010</td><td></td><td>0.0001</td><td><span class='badge pass'>PASS</span></td><td>LED apagado =&gt; latch=0</td></tr></tbody></table></div><div class='card'><h2>Mediciones</h2><table><thead><tr><th>Nombre</th><th>Valor</th></tr></thead><tbody><tr><td><code>fw_id</code></td><td>HIL_DUT v1.0 R4_WIFI</td></tr><tr><td><code>led_hi</code></td><td>1</td></tr><tr><td><code>led_lo</code></td><td>0</td></tr></tbody></table></div><div class='card'><h2>Verificaciones</h2><table><thead><tr><th>Nombre</th><th>Esperado</th><th>Tolerancia</th><th>Actual</th><th>Δ</th><th>Resultado</th></tr></thead><tbody><tr class='pass'><td><code>fw_id</code></td><td>HIL_DUT</td><td>±0</td><td>HIL_DUT v1.0 R4_WIFI</td><td>0</td><td><span class='badge pass'>PASS</span></td></tr><tr class='pass'><td><code>led_hi</code></td><td>1</td><td>±0</td><td>1</td><td>0</td><td><span class='badge pass'>PASS</span></td></tr><tr class='pass'><td><code>led_lo</code></td><td>0</td><td>±0</td><td>0</td><td>0</td><td><span class='badge pass'>PASS</span></td></tr></tbody></table></div><div class='card'><h2>Logs de instrumentos</h2><h3 style='margin:12px 0 4px;font-size:14px'>PSU</h3><pre>(vacío)</pre><h3 style='margin:12px 0 4px;font-size:14px'>ECG</h3><pre>(vacío)</pre><h3 style='margin:12px 0 4px;font-size:14px'>DUT</h3><pre>(vacío)</pre><h3 style='margin:12px 0 4px;font-size:14px'>ARDUINO</h3><pre>TX &#x27;PING&#x27; -&gt; RX &#x27;OK: PONG&#x27;
+TX &#x27;ID&#x27; -&gt; RX &#x27;OK: HIL_DUT v1.0 R4_WIFI&#x27;
+CONNECT COM3 @ 115200 :: HIL_DUT v1.0 R4_WIFI
+TX &#x27;PING&#x27; -&gt; RX &#x27;OK: PONG&#x27;
+TX &#x27;ID&#x27; -&gt; RX &#x27;OK: HIL_DUT v1.0 R4_WIFI&#x27;
+TX &#x27;MODE 13 OUT&#x27; -&gt; RX &#x27;OK&#x27;
+TX &#x27;DWRITE 13 1&#x27; -&gt; RX &#x27;OK&#x27;
+TX &#x27;DREAD 13&#x27; -&gt; RX &#x27;OK: 1&#x27;
+TX &#x27;DWRITE 13 0&#x27; -&gt; RX &#x27;OK&#x27;
+TX &#x27;DREAD 13&#x27; -&gt; RX &#x27;OK: 0&#x27;</pre></div><div class='footer'>HIL Framework · reporte autocontenido</div></body></html>

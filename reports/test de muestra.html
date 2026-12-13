@@ -1,0 +1,35 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Reporte TPS NEW_TEST</title><style>
+:root { color-scheme: light; }
+body { font-family: Segoe UI, Roboto, Arial, sans-serif; margin: 0; padding: 24px;
+       background: #f3f4f7; color: #1f2937; }
+h1 { margin: 0 0 4px; font-size: 22px; }
+h2 { margin: 24px 0 8px; font-size: 16px; color: #374151; }
+.subtle { color: #6b7280; font-size: 13px; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 999px;
+         font-weight: 600; font-size: 13px; letter-spacing: 0.3px; }
+.badge.pass  { background: #dcfce7; color: #166534; }
+.badge.fail  { background: #fee2e2; color: #991b1b; }
+.badge.error { background: #fef3c7; color: #92400e; }
+.card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px;
+        padding: 16px; margin-top: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.summary-grid .cell { background: #f9fafb; border: 1px solid #e5e7eb; padding: 10px 12px;
+                     border-radius: 8px; }
+.summary-grid .cell .k { font-size: 12px; color: #6b7280; }
+.summary-grid .cell .v { font-size: 15px; font-weight: 600; margin-top: 2px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+th { background: #f9fafb; color: #374151; font-weight: 600; }
+tr.pass  td { background: #f8fdf9; }
+tr.fail  td { background: #fef5f5; }
+tr.error td { background: #fffaf0; }
+code { font-family: Consolas, Monaco, monospace; font-size: 12px; background: #f3f4f6;
+       padding: 2px 5px; border-radius: 4px; }
+pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px;
+      overflow-x: auto; font-size: 12px; line-height: 1.5; }
+.footer { text-align: center; color: #9ca3af; font-size: 12px; margin-top: 24px; }
+</style></head><body><h1>Reporte de ejecución · NEW_TEST <span class="badge pass">PASS</span></h1><div class='subtle'>Inicio: 2026-12-13T00:13:04.748845Z · Fin: 2026-12-13T00:13:04.749830Z</div><div class='card'><h2>Resumen</h2><div class='summary-grid'><div class='cell'><div class='k'>Pasos totales</div><div class='v'>9</div></div><div class='cell'><div class='k'>PASS</div><div class='v'>9</div></div><div class='cell'><div class='k'>FAIL</div><div class='v'>0</div></div><div class='cell'><div class='k'>ERROR</div><div class='v'>0</div></div><div class='cell'><div class='k'>Duración total (s)</div><div class='v'>0.000</div></div><div class='cell'><div class='k'>Generador</div><div class='v'>1.0</div></div><div class='cell'><div class='k'>Diccionario</div><div class='v'>1.0</div></div><div class='cell'><div class='k'>Fuente Excel</div><div class='v'>NEW_TEST.hilproc.json</div></div></div></div><div class='card'><h2>Trazabilidad a requisitos</h2><table><thead><tr><th>Requisito</th><th>Pasos asociados</th><th>Estado</th></tr></thead><tbody><tr class='pass'><td>scmop-46</td><td>2</td><td><span class='badge pass'>PASS</span></td></tr></tbody></table></div><div class='card'><h2>Detalle por paso</h2><table><thead><tr><th>#</th><th>Comando</th><th>Parámetros</th><th>Requisito</th><th>Iter</th><th>Duración (s)</th><th>Estado</th><th>Detalle</th></tr></thead><tbody><tr class='pass'><td>1</td><td><code>DUT_POWER_FLAG</code></td><td>powered=True</td><td></td><td></td><td>0.0001</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>2</td><td><code>POWER_ON</code></td><td>voltage=0.0</td><td>scmop-46</td><td></td><td>0.0000</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>3</td><td><code>SET_ECG</code></td><td>bpm=87.0</td><td></td><td></td><td>0.0000</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>4</td><td><code>ECG_START</code></td><td>-</td><td></td><td></td><td>0.0000</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>5</td><td><code>START_ACQUISITION</code></td><td>-</td><td></td><td></td><td>0.0000</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>6</td><td><code>READ_BPM</code></td><td>store_as=&#x27;heartbeat&#x27;</td><td></td><td></td><td>0.0000</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>7</td><td><code>VERIFY_RANGE</code></td><td>value_name=&#x27;heartbeat&#x27;, expected=87.0, tolerance=50.0</td><td></td><td></td><td>0.0001</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>8</td><td><code>ECG_STOP</code></td><td>-</td><td></td><td></td><td>0.0000</td><td><span class='badge pass'>PASS</span></td><td></td></tr><tr class='pass'><td>9</td><td><code>POWER_OFF</code></td><td>-</td><td></td><td></td><td>0.0000</td><td><span class='badge pass'>PASS</span></td><td></td></tr></tbody></table></div><div class='card'><h2>Mediciones</h2><table><thead><tr><th>Nombre</th><th>Valor</th></tr></thead><tbody><tr><td><code>heartbeat</code></td><td>87.0934</td></tr></tbody></table></div><div class='card'><h2>Verificaciones</h2><table><thead><tr><th>Nombre</th><th>Esperado</th><th>Tolerancia</th><th>Actual</th><th>Δ</th><th>Resultado</th></tr></thead><tbody><tr class='pass'><td><code>heartbeat</code></td><td>87.0000</td><td>±50.0000</td><td>87.0934</td><td>0.0934</td><td><span class='badge pass'>PASS</span></td></tr></tbody></table></div><div class='card'><h2>Logs de instrumentos</h2><h3 style='margin:12px 0 4px;font-size:14px'>DUT</h3><pre>DUT acquisition START
+DUT read BPM = 87.09</pre><h3 style='margin:12px 0 4px;font-size:14px'>ECG</h3><pre>ECG rate set to 87.0 BPM
+ECG generator START
+ECG generator STOP</pre><h3 style='margin:12px 0 4px;font-size:14px'>PSU</h3><pre>PSU ON @ 0.00 V
+PSU OFF</pre></div><div class='footer'>HIL Framework · reporte autocontenido</div></body></html>

@@ -1,0 +1,51 @@
+{
+  "format": "hilproc",
+  "format_version": "1.0",
+  "test_id": "PID_HIL_001",
+  "description": "Test HIL REAL contra PID_DUT: handshake, convergencia a setpoint, evento push SETTLED, perturbación de ambiente, recuperación, STOP → IDLE.",
+  "steps": [
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- Handshake & reset ---" },
+    { "kind": "action",  "command": "PID_HELLO",        "parameters": {"store_as": "fw_id"},                             "requirement": "REQ-PID-001", "notes": "Identificar firmware", "comment_text": "" },
+    { "kind": "action",  "command": "VERIFY_CONTAINS",  "parameters": {"value_name": "fw_id", "substring": "PID_DUT"},   "requirement": "REQ-PID-001", "notes": "",                     "comment_text": "" },
+    { "kind": "action",  "command": "PID_RESET",        "parameters": {},                                                "requirement": "REQ-PID-002", "notes": "A estado conocido",    "comment_text": "" },
+    { "kind": "action",  "command": "PID_SET_SEED",     "parameters": {"seed": 42},                                      "requirement": "REQ-PID-002", "notes": "Reproducible",         "comment_text": "" },
+    { "kind": "action",  "command": "PID_CLEAR_EVENTS", "parameters": {},                                                "requirement": "REQ-PID-002", "notes": "",                     "comment_text": "" },
+
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- Verificar estado inicial ---" },
+    { "kind": "action",  "command": "PID_GET_STATE",    "parameters": {"store_as": "state_before"},                      "requirement": "REQ-PID-010", "notes": "",                     "comment_text": "" },
+    { "kind": "action",  "command": "VERIFY_STRING_EQUALS", "parameters": {"value_name": "state_before", "expected": "IDLE"}, "requirement": "REQ-PID-010", "notes": "Tras RESET debe quedar IDLE", "comment_text": "" },
+
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- Configurar escenario: ambient 22°C, setpoint 45°C ---" },
+    { "kind": "action",  "command": "PID_SET_AMBIENT",  "parameters": {"celsius": 22.0},                                 "requirement": "REQ-PID-020", "notes": "",                     "comment_text": "" },
+    { "kind": "action",  "command": "PID_SET_SETPOINT", "parameters": {"celsius": 45.0},                                 "requirement": "REQ-PID-020", "notes": "ΔT = 23 °C",           "comment_text": "" },
+    { "kind": "action",  "command": "PID_SET_GAINS",    "parameters": {"kp": 8.0, "ki": 3.0, "kd": 0.5},                 "requirement": "REQ-PID-020", "notes": "Ganancias nominales",   "comment_text": "" },
+
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- Arrancar el controlador ---" },
+    { "kind": "action",  "command": "PID_START",        "parameters": {},                                                "requirement": "REQ-PID-030", "notes": "IDLE → RUNNING",       "comment_text": "" },
+    { "kind": "action",  "command": "PID_GET_STATE",    "parameters": {"store_as": "state_running"},                     "requirement": "REQ-PID-030", "notes": "",                     "comment_text": "" },
+    { "kind": "action",  "command": "VERIFY_STRING_EQUALS", "parameters": {"value_name": "state_running", "expected": "RUNNING"}, "requirement": "REQ-PID-030", "notes": "Transición de estado OK", "comment_text": "" },
+
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- Esperar convergencia por evento push SETTLED (timeout 10s) ---" },
+    { "kind": "action",  "command": "PID_WAIT_EVENT",   "parameters": {"kind": "SETTLED", "timeout_s": 10.0, "store_as": "settle_time_s"}, "requirement": "REQ-PID-040", "notes": "Comportamiento: el DUT debe converger en <10s", "comment_text": "" },
+    { "kind": "action",  "command": "VERIFY_RANGE",     "parameters": {"value_name": "settle_time_s", "expected": 5.0, "tolerance": 5.0}, "requirement": "REQ-PID-040", "notes": "Tiempo de establecimiento dentro de spec", "comment_text": "" },
+
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- Verificar temperatura en estado estacionario ---" },
+    { "kind": "action",  "command": "PID_GET_TEMP",     "parameters": {"store_as": "temp_steady"},                       "requirement": "REQ-PID-041", "notes": "",                     "comment_text": "" },
+    { "kind": "action",  "command": "VERIFY_RANGE",     "parameters": {"value_name": "temp_steady", "expected": 45.0, "tolerance": 1.0}, "requirement": "REQ-PID-041", "notes": "Error estacionario < 1 °C", "comment_text": "" },
+    { "kind": "action",  "command": "PID_GET_OUTPUT",   "parameters": {"store_as": "output_steady"},                     "requirement": "REQ-PID-041", "notes": "",                     "comment_text": "" },
+    { "kind": "action",  "command": "VERIFY_RANGE",     "parameters": {"value_name": "output_steady", "expected": 50.0, "tolerance": 40.0}, "requirement": "REQ-PID-041", "notes": "Duty en rango físico (10-90%)", "comment_text": "" },
+
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- Perturbación: ambient baja a 10°C, debe re-converger ---" },
+    { "kind": "action",  "command": "PID_SET_AMBIENT",  "parameters": {"celsius": 10.0},                                 "requirement": "REQ-PID-050", "notes": "Shock térmico",        "comment_text": "" },
+    { "kind": "action",  "command": "PID_WAIT_EVENT",   "parameters": {"kind": "SETTLED", "timeout_s": 15.0, "store_as": "resettle_time_s"}, "requirement": "REQ-PID-050", "notes": "Debe re-settlear", "comment_text": "" },
+    { "kind": "action",  "command": "PID_GET_TEMP",     "parameters": {"store_as": "temp_after_perturb"},                "requirement": "REQ-PID-050", "notes": "",                     "comment_text": "" },
+    { "kind": "action",  "command": "VERIFY_RANGE",     "parameters": {"value_name": "temp_after_perturb", "expected": 45.0, "tolerance": 1.0}, "requirement": "REQ-PID-050", "notes": "Rechaza la perturbación", "comment_text": "" },
+
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- Apagado ordenado ---" },
+    { "kind": "action",  "command": "PID_STOP",         "parameters": {},                                                "requirement": "REQ-PID-060", "notes": "",                     "comment_text": "" },
+    { "kind": "action",  "command": "PID_GET_STATE",    "parameters": {"store_as": "state_after"},                       "requirement": "REQ-PID-060", "notes": "",                     "comment_text": "" },
+    { "kind": "action",  "command": "VERIFY_STRING_EQUALS", "parameters": {"value_name": "state_after", "expected": "IDLE"}, "requirement": "REQ-PID-060", "notes": "RUNNING → IDLE en STOP", "comment_text": "" },
+    { "kind": "action",  "command": "PID_GET_OUTPUT",   "parameters": {"store_as": "output_after_stop"},                 "requirement": "REQ-PID-060", "notes": "",                     "comment_text": "" },
+    { "kind": "action",  "command": "VERIFY_RANGE",     "parameters": {"value_name": "output_after_stop", "expected": 0.0, "tolerance": 0.01}, "requirement": "REQ-PID-060", "notes": "Heater apagado al detener", "comment_text": "" }
+  ]
+}

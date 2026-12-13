@@ -1,0 +1,114 @@
+{
+  "status": "PASS",
+  "step_count": 17,
+  "step_commands": [
+    "POWER_ON",
+    "DUT_POWER_FLAG",
+    "SET_ECG",
+    "ECG_START",
+    "START_ACQUISITION",
+    "WAIT",
+    "WAIT",
+    "READ_BPM",
+    "VERIFY_RANGE",
+    "WAIT",
+    "READ_BPM",
+    "VERIFY_RANGE",
+    "WAIT",
+    "READ_BPM",
+    "VERIFY_RANGE",
+    "ECG_STOP",
+    "POWER_OFF"
+  ],
+  "step_statuses": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+  ],
+  "iterations_present": [
+    [
+      8,
+      1
+    ],
+    [
+      8,
+      2
+    ],
+    [
+      8,
+      3
+    ],
+    [
+      9,
+      1
+    ],
+    [
+      9,
+      2
+    ],
+    [
+      9,
+      3
+    ],
+    [
+      10,
+      1
+    ],
+    [
+      10,
+      2
+    ],
+    [
+      10,
+      3
+    ]
+  ],
+  "measurement_keys": [
+    "bpm_nominal"
+  ],
+  "measurement_values_rounded": {
+    "bpm_nominal": 74.87
+  },
+  "verification_results": [
+    {
+      "value_name": "bpm_nominal",
+      "expected": 75.0,
+      "tolerance": 5.0,
+      "pass": true,
+      "actual_rounded": 74.83
+    },
+    {
+      "value_name": "bpm_nominal",
+      "expected": 75.0,
+      "tolerance": 5.0,
+      "pass": true,
+      "actual_rounded": 74.79
+    },
+    {
+      "value_name": "bpm_nominal",
+      "expected": 75.0,
+      "tolerance": 5.0,
+      "pass": true,
+      "actual_rounded": 74.87
+    }
+  ],
+  "requirements_touched": [
+    "REQ-GOLDEN-001",
+    "REQ-GOLDEN-010",
+    "REQ-GOLDEN-020"
+  ]
+}

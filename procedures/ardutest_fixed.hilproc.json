@@ -1,0 +1,25 @@
+{
+  "format": "hilproc",
+  "format_version": "1.0",
+  "test_id": "ardutest_fixed",
+  "description": "Versión corregida: verifica LED ON vs OFF con DWRITE + DREAD.",
+  "steps": [
+    { "kind": "action", "command": "ARDUINO_PING",     "parameters": {}, "requirement": "REQ-001", "notes": "Handshake", "comment_text": "" },
+    { "kind": "action", "command": "ARDUINO_ID",       "parameters": {"store_as": "fw_id"}, "requirement": "REQ-001", "notes": "", "comment_text": "" },
+    { "kind": "action", "command": "VERIFY_CONTAINS",  "parameters": {"value_name": "fw_id", "substring": "HIL_DUT"}, "requirement": "REQ-001", "notes": "", "comment_text": "" },
+
+    { "kind": "action", "command": "ARDUINO_PIN_MODE", "parameters": {"pin": 13, "mode": "OUT"}, "requirement": "REQ-010", "notes": "", "comment_text": "" },
+
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- LED ON ---" },
+    { "kind": "action", "command": "ARDUINO_DWRITE",   "parameters": {"pin": 13, "value": true},            "requirement": "REQ-010", "notes": "", "comment_text": "" },
+    { "kind": "action", "command": "WAIT",             "parameters": {"seconds": 0.3},                      "requirement": "REQ-010", "notes": "", "comment_text": "" },
+    { "kind": "action", "command": "ARDUINO_DREAD",    "parameters": {"pin": 13, "store_as": "led_hi"},     "requirement": "REQ-010", "notes": "DREAD (no AREAD) para pines digitales", "comment_text": "" },
+    { "kind": "action", "command": "VERIFY_EQUALS",    "parameters": {"value_name": "led_hi", "expected": 1}, "requirement": "REQ-010", "notes": "LED encendido => latch=1", "comment_text": "" },
+
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- LED OFF ---" },
+    { "kind": "action", "command": "ARDUINO_DWRITE",   "parameters": {"pin": 13, "value": false},           "requirement": "REQ-010", "notes": "", "comment_text": "" },
+    { "kind": "action", "command": "WAIT",             "parameters": {"seconds": 0.3},                      "requirement": "REQ-010", "notes": "", "comment_text": "" },
+    { "kind": "action", "command": "ARDUINO_DREAD",    "parameters": {"pin": 13, "store_as": "led_lo"},     "requirement": "REQ-010", "notes": "", "comment_text": "" },
+    { "kind": "action", "command": "VERIFY_EQUALS",    "parameters": {"value_name": "led_lo", "expected": 0}, "requirement": "REQ-010", "notes": "LED apagado => latch=0", "comment_text": "" }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "format": "hilproc",
+  "format_version": "1.0",
+  "test_id": "GOLDEN_ECG",
+  "description": "Procedimiento canónico para el golden test del framework HIL.",
+  "steps": [
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- Energizar ---" },
+    { "kind": "action", "command": "POWER_ON",         "parameters": {"voltage": 5.0}, "requirement": "REQ-GOLDEN-001", "notes": "Energizar DUT", "comment_text": "" },
+    { "kind": "action", "command": "DUT_POWER_FLAG",   "parameters": {"powered": true}, "requirement": "REQ-GOLDEN-001", "notes": "",             "comment_text": "" },
+
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- Ritmo nominal 75 BPM ---" },
+    { "kind": "action", "command": "SET_ECG",          "parameters": {"bpm": 75.0}, "requirement": "REQ-GOLDEN-010", "notes": "", "comment_text": "" },
+    { "kind": "action", "command": "ECG_START",        "parameters": {}, "requirement": "REQ-GOLDEN-010", "notes": "", "comment_text": "" },
+    { "kind": "action", "command": "START_ACQUISITION","parameters": {}, "requirement": "REQ-GOLDEN-010", "notes": "", "comment_text": "" },
+    { "kind": "action", "command": "WAIT",             "parameters": {"seconds": 0.05}, "requirement": "REQ-GOLDEN-010", "notes": "Estabilización", "comment_text": "" },
+
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- Tres mediciones consecutivas ---" },
+    { "kind": "action", "command": "REPEAT",       "parameters": {"count": 3},                                     "requirement": "REQ-GOLDEN-020", "notes": "", "comment_text": "" },
+    { "kind": "action", "command": "WAIT",         "parameters": {"seconds": 0.02},                                "requirement": "REQ-GOLDEN-020", "notes": "", "comment_text": "" },
+    { "kind": "action", "command": "READ_BPM",     "parameters": {"store_as": "bpm_nominal"},                      "requirement": "REQ-GOLDEN-020", "notes": "", "comment_text": "" },
+    { "kind": "action", "command": "VERIFY_RANGE", "parameters": {"value_name": "bpm_nominal", "expected": 75.0, "tolerance": 5.0}, "requirement": "REQ-GOLDEN-020", "notes": "", "comment_text": "" },
+    { "kind": "action", "command": "END_REPEAT",   "parameters": {},                                               "requirement": "REQ-GOLDEN-020", "notes": "", "comment_text": "" },
+
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- Apagado ---" },
+    { "kind": "action", "command": "ECG_STOP",     "parameters": {}, "requirement": "REQ-GOLDEN-001", "notes": "", "comment_text": "" },
+    { "kind": "action", "command": "POWER_OFF",    "parameters": {}, "requirement": "REQ-GOLDEN-001", "notes": "", "comment_text": "" }
+  ]
+}

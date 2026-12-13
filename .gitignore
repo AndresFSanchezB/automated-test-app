@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Logs
+*.log
+
+# Binarios de terceros (descargar arduino-cli aparte)
+arduino/tools/arduino-cli.exe
+arduino/tools/arduino-cli.zip
+
+# Configuración local
+.claude/
+.vscode/
+
+# Reporte viejo de una corrida fallida (trae rutas locales)
+reports/ardutest_report.json

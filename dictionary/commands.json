@@ -1,0 +1,237 @@
+{
+  "dictionary_version": "1.0",
+  "description": "Diccionario de comandos HIL — nombre, parámetros validados y plantilla de código que el generador expande inline dentro del .tps.",
+  "commands": {
+    "POWER_ON": {
+      "description": "Activa la fuente programable al voltaje indicado.",
+      "parameters": [
+        {"name": "voltage", "type": "float", "required": true, "unit": "V", "min": 0.0, "max": 30.0}
+      ],
+      "template": "ctx.psu.power_on(voltage=${voltage})",
+      "version": "1.0"
+    },
+    "POWER_OFF": {
+      "description": "Apaga la fuente programable.",
+      "parameters": [],
+      "template": "ctx.psu.power_off()",
+      "version": "1.0"
+    },
+    "SET_ECG": {
+      "description": "Configura la frecuencia cardíaca del generador ECG simulado.",
+      "parameters": [
+        {"name": "bpm", "type": "float", "required": true, "unit": "BPM", "min": 20.0, "max": 300.0}
+      ],
+      "template": "ctx.ecg.set_rate(bpm=${bpm})",
+      "version": "1.0"
+    },
+    "ECG_START": {
+      "description": "Inicia la emisión de señal ECG.",
+      "parameters": [],
+      "template": "ctx.ecg.start()",
+      "version": "1.0"
+    },
+    "ECG_STOP": {
+      "description": "Detiene la emisión de señal ECG.",
+      "parameters": [],
+      "template": "ctx.ecg.stop()",
+      "version": "1.0"
+    },
+    "DUT_POWER_FLAG": {
+      "description": "Marca el DUT como energizado (consecuencia de POWER_ON — sirve para casos donde el DUT no esté directamente conectado a la PSU).",
+      "parameters": [
+        {"name": "powered", "type": "bool", "required": true}
+      ],
+      "template": "ctx.dut.powered = ${powered}",
+      "version": "1.0"
+    },
+    "START_ACQUISITION": {
+      "description": "Arranca la adquisición en el DUT.",
+      "parameters": [],
+      "template": "ctx.dut.start_acquisition()",
+      "version": "1.0"
+    },
+    "RESET_DUT": {
+      "description": "Reset lógico del DUT.",
+      "parameters": [],
+      "template": "ctx.dut.reset()",
+      "version": "1.0"
+    },
+    "WAIT": {
+      "description": "Espera un número de segundos.",
+      "parameters": [
+        {"name": "seconds", "type": "float", "required": true, "unit": "s", "min": 0.0, "max": 600.0}
+      ],
+      "template": "from command_library.simulated import sleep_seconds\nsleep_seconds(${seconds})",
+      "version": "1.0"
+    },
+    "READ_BPM": {
+      "description": "Lee BPM del DUT y lo guarda en ctx.values[store_as].",
+      "parameters": [
+        {"name": "store_as", "type": "str", "required": true}
+      ],
+      "template": "ctx.values[${store_as}] = ctx.dut.read_bpm()",
+      "version": "1.0"
+    },
+    "PID_HELLO": {
+      "description": "Handshake con el DUT y guarda el firmware ID.",
+      "parameters": [
+        {"name": "store_as", "type": "str", "required": true}
+      ],
+      "template": "ctx.values[${store_as}] = ctx.arduino.hello()",
+      "version": "1.0"
+    },
+    "PID_RESET": {
+      "description": "Reset lógico del DUT: vuelve a IDLE y a defaults.",
+      "parameters": [],
+      "template": "ctx.arduino.reset()",
+      "version": "1.0"
+    },
+    "PID_SET_SEED": {
+      "description": "Fija la semilla del PRNG interno para reproducibilidad del ruido.",
+      "parameters": [
+        {"name": "seed", "type": "int", "required": true, "min": 1}
+      ],
+      "template": "ctx.arduino.set_seed(${seed})",
+      "version": "1.0"
+    },
+    "PID_SET_SETPOINT": {
+      "description": "Configura el setpoint del controlador en °C.",
+      "parameters": [
+        {"name": "celsius", "type": "float", "required": true, "unit": "°C", "min": -50.0, "max": 200.0}
+      ],
+      "template": "ctx.arduino.set_setpoint(${celsius})",
+      "version": "1.0"
+    },
+    "PID_SET_GAINS": {
+      "description": "Reescribe las ganancias del PID (Kp, Ki, Kd).",
+      "parameters": [
+        {"name": "kp", "type": "float", "required": true, "min": 0.0, "max": 100.0},
+        {"name": "ki", "type": "float", "required": true, "min": 0.0, "max": 100.0},
+        {"name": "kd", "type": "float", "required": true, "min": 0.0, "max": 100.0}
+      ],
+      "template": "ctx.arduino.set_gains(${kp}, ${ki}, ${kd})",
+      "version": "1.0"
+    },
+    "PID_SET_AMBIENT": {
+      "description": "Perturba la planta: cambia la temperatura ambiente.",
+      "parameters": [
+        {"name": "celsius", "type": "float", "required": true, "unit": "°C", "min": -50.0, "max": 100.0}
+      ],
+      "template": "ctx.arduino.set_ambient(${celsius})",
+      "version": "1.0"
+    },
+    "PID_START": {
+      "description": "Transición IDLE → RUNNING. Arranca el lazo cerrado.",
+      "parameters": [],
+      "template": "ctx.arduino.start()",
+      "version": "1.0"
+    },
+    "PID_STOP": {
+      "description": "Transición RUNNING → IDLE. Detiene el lazo.",
+      "parameters": [],
+      "template": "ctx.arduino.stop()",
+      "version": "1.0"
+    },
+    "PID_GET_TEMP": {
+      "description": "Lee la temperatura actual (°C) y la guarda.",
+      "parameters": [
+        {"name": "store_as", "type": "str", "required": true}
+      ],
+      "template": "ctx.values[${store_as}] = ctx.arduino.get_temp()",
+      "version": "1.0"
+    },
+    "PID_GET_OUTPUT": {
+      "description": "Lee el duty del heater (0..100%) y lo guarda.",
+      "parameters": [
+        {"name": "store_as", "type": "str", "required": true}
+      ],
+      "template": "ctx.values[${store_as}] = ctx.arduino.get_output()",
+      "version": "1.0"
+    },
+    "PID_GET_STATE": {
+      "description": "Lee el estado del DUT (IDLE/RUNNING/FAULT) y lo guarda.",
+      "parameters": [
+        {"name": "store_as", "type": "str", "required": true}
+      ],
+      "template": "ctx.values[${store_as}] = ctx.arduino.get_state()",
+      "version": "1.0"
+    },
+    "PID_GET_ERROR": {
+      "description": "Lee el error (setpoint - temp) y lo guarda.",
+      "parameters": [
+        {"name": "store_as", "type": "str", "required": true}
+      ],
+      "template": "ctx.values[${store_as}] = ctx.arduino.get_error()",
+      "version": "1.0"
+    },
+    "PID_CLEAR_EVENTS": {
+      "description": "Limpia la lista de eventos push recibidos.",
+      "parameters": [],
+      "template": "ctx.arduino.clear_events()",
+      "version": "1.0"
+    },
+    "PID_WAIT_EVENT": {
+      "description": "Bloquea hasta que llegue un evento push del tipo indicado (SETTLED/OVERSHOOT/FAULT). Falla si no llega dentro del timeout.",
+      "parameters": [
+        {"name": "kind",       "type": "str",   "required": true},
+        {"name": "timeout_s",  "type": "float", "required": true, "min": 0.1, "max": 120.0},
+        {"name": "store_as",   "type": "str",   "required": true}
+      ],
+      "template": "_ev = ctx.arduino.wait_for_event(${kind}, ${timeout_s})\nctx.values[${store_as}] = _ev.t_rel",
+      "version": "1.0"
+    },
+    "VERIFY_STRING_EQUALS": {
+      "description": "Verifica que un valor string sea exactamente igual a un esperado.",
+      "parameters": [
+        {"name": "value_name", "type": "str", "required": true},
+        {"name": "expected",   "type": "str", "required": true}
+      ],
+      "template": "_actual = str(ctx.values[${value_name}])\n_passed = _actual == ${expected}\nctx.results.append({'command': 'VERIFY_STRING_EQUALS', 'value_name': ${value_name}, 'actual': _actual, 'expected': ${expected}, 'tolerance': 0, 'delta': 0, 'pass': _passed})\nassert _passed, f'VERIFY_STRING_EQUALS failed: {_actual!r} != {${expected}!r}'",
+      "version": "1.0"
+    },
+    "VERIFY_EQUALS": {
+      "description": "Verifica que una medición es igual a un valor esperado.",
+      "parameters": [
+        {"name": "value_name", "type": "str", "required": true},
+        {"name": "expected",   "type": "int", "required": true}
+      ],
+      "template": "_actual = ctx.values[${value_name}]\n_passed = _actual == ${expected}\nctx.results.append({'command': 'VERIFY_EQUALS', 'value_name': ${value_name}, 'actual': _actual, 'expected': ${expected}, 'tolerance': 0, 'delta': abs((_actual or 0) - ${expected}), 'pass': _passed})\nassert _passed, f'VERIFY_EQUALS failed: {_actual!r} != ${expected}'",
+      "version": "1.0"
+    },
+    "VERIFY_CONTAINS": {
+      "description": "Verifica que una medición string contiene un substring.",
+      "parameters": [
+        {"name": "value_name", "type": "str", "required": true},
+        {"name": "substring",  "type": "str", "required": true}
+      ],
+      "template": "_actual = str(ctx.values[${value_name}])\n_passed = ${substring} in _actual\nctx.results.append({'command': 'VERIFY_CONTAINS', 'value_name': ${value_name}, 'actual': _actual, 'expected': ${substring}, 'tolerance': 0, 'delta': 0, 'pass': _passed})\nassert _passed, f'VERIFY_CONTAINS failed: {${substring}!r} not in {_actual!r}'",
+      "version": "1.0"
+    },
+    "REPEAT": {
+      "kind": "control",
+      "description": "Abre un bloque REPEAT que se ejecuta count veces.",
+      "parameters": [
+        {"name": "count", "type": "int", "required": true, "min": 1, "max": 10000}
+      ],
+      "template": "# CONTROL: BEGIN_REPEAT count=${count}",
+      "version": "1.0"
+    },
+    "END_REPEAT": {
+      "kind": "control",
+      "description": "Cierra el bloque REPEAT abierto previamente.",
+      "parameters": [],
+      "template": "# CONTROL: END_REPEAT",
+      "version": "1.0"
+    },
+    "VERIFY_RANGE": {
+      "description": "Verifica que una medición esté dentro de expected ± tolerance.",
+      "parameters": [
+        {"name": "value_name", "type": "str", "required": true},
+        {"name": "expected", "type": "float", "required": true},
+        {"name": "tolerance", "type": "float", "required": true, "min": 0.0}
+      ],
+      "template": "_actual = ctx.values[${value_name}]\n_delta = abs(_actual - ${expected})\n_passed = _delta <= ${tolerance}\nctx.results.append({'command': 'VERIFY_RANGE', 'value_name': ${value_name}, 'actual': _actual, 'expected': ${expected}, 'tolerance': ${tolerance}, 'delta': _delta, 'pass': _passed})\nassert _passed, f'VERIFY_RANGE failed: {_actual:.3f} not within ${expected} ± ${tolerance}'",
+      "version": "1.0"
+    }
+  }
+}

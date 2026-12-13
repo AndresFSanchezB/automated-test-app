@@ -1,0 +1,32 @@
+{
+  "format": "hilproc",
+  "format_version": "1.0",
+  "test_id": "ARDUINO_HW_001",
+  "description": "Test HIL contra Arduino UNO R4 WiFi real: handshake, loopback LED (D13), sensor on-chip.",
+  "steps": [
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- Conectividad y firmware ---" },
+    { "kind": "action",  "command": "ARDUINO_PING",     "parameters": {},                                       "requirement": "REQ-HW-001", "notes": "Handshake", "comment_text": "" },
+    { "kind": "action",  "command": "ARDUINO_ID",       "parameters": {"store_as": "fw_id"},                    "requirement": "REQ-HW-001", "notes": "",          "comment_text": "" },
+    { "kind": "action",  "command": "VERIFY_CONTAINS",  "parameters": {"value_name": "fw_id", "substring": "HIL_DUT"}, "requirement": "REQ-HW-001", "notes": "El firmware correcto está flasheado", "comment_text": "" },
+
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- LED builtin (D13) como loopback digital ---" },
+    { "kind": "action",  "command": "ARDUINO_PIN_MODE", "parameters": {"pin": 13, "mode": "OUT"},               "requirement": "REQ-HW-010", "notes": "", "comment_text": "" },
+
+    { "kind": "action",  "command": "REPEAT",           "parameters": {"count": 3},                             "requirement": "REQ-HW-010", "notes": "3 ciclos", "comment_text": "" },
+    { "kind": "action",  "command": "ARDUINO_DWRITE",   "parameters": {"pin": 13, "value": true},               "requirement": "REQ-HW-010", "notes": "LED ON",  "comment_text": "" },
+    { "kind": "action",  "command": "ARDUINO_DREAD",    "parameters": {"pin": 13, "store_as": "led_hi"},        "requirement": "REQ-HW-010", "notes": "",        "comment_text": "" },
+    { "kind": "action",  "command": "VERIFY_EQUALS",    "parameters": {"value_name": "led_hi", "expected": 1},  "requirement": "REQ-HW-010", "notes": "Latch HIGH confirmado", "comment_text": "" },
+    { "kind": "action",  "command": "WAIT",             "parameters": {"seconds": 0.2},                         "requirement": "REQ-HW-010", "notes": "",        "comment_text": "" },
+    { "kind": "action",  "command": "ARDUINO_DWRITE",   "parameters": {"pin": 13, "value": false},              "requirement": "REQ-HW-010", "notes": "LED OFF", "comment_text": "" },
+    { "kind": "action",  "command": "ARDUINO_DREAD",    "parameters": {"pin": 13, "store_as": "led_lo"},        "requirement": "REQ-HW-010", "notes": "",        "comment_text": "" },
+    { "kind": "action",  "command": "VERIFY_EQUALS",    "parameters": {"value_name": "led_lo", "expected": 0},  "requirement": "REQ-HW-010", "notes": "Latch LOW confirmado", "comment_text": "" },
+    { "kind": "action",  "command": "WAIT",             "parameters": {"seconds": 0.2},                         "requirement": "REQ-HW-010", "notes": "",        "comment_text": "" },
+    { "kind": "action",  "command": "END_REPEAT",       "parameters": {},                                       "requirement": "REQ-HW-010", "notes": "",        "comment_text": "" },
+
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- Sensor on-chip del R4 ---" },
+    { "kind": "action",  "command": "ARDUINO_TEMP",     "parameters": {"store_as": "chip_temp_c"},              "requirement": "REQ-HW-020", "notes": "",        "comment_text": "" },
+    { "kind": "action",  "command": "VERIFY_RANGE",     "parameters": {"value_name": "chip_temp_c", "expected": 25.0, "tolerance": 25.0}, "requirement": "REQ-HW-020", "notes": "Esperamos algo entre 0 y 50 °C", "comment_text": "" },
+
+    { "kind": "comment", "command": "", "parameters": {}, "requirement": "", "notes": "", "comment_text": "--- Fin ---" }
+  ]
+}
