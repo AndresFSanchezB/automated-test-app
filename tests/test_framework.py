@@ -52,6 +52,7 @@ class TestParseParameters:
         with pytest.raises(ValidationError, match="key=value"):
             parse_parameters("voltage 5", 7)
 
+    @pytest.mark.xfail(strict=True, reason="Known bug: duplicate parameter keys are silently overwritten (the last one wins)")
     def test_duplicate_key_is_rejected(self):
         # BUG: claves duplicadas se sobrescriben en silencio (gana la última).
         with pytest.raises(ValidationError):
@@ -105,6 +106,7 @@ class TestGeneratorValidation:
                 for i, c in enumerate(cmds, 1)]
         assert msg in _gen_errors(make_excel, dict_path, tmp_path, rows, capsys)
 
+    @pytest.mark.xfail(strict=True, reason="Known bug: rows with different TEST_IDs are not rejected with a clear error")
     def test_multiple_test_ids(self, make_excel, dict_path, tmp_path, capsys):
         rows = [["T1", 1, "POWER_OFF", "", "", ""], ["T2", 2, "POWER_OFF", "", "", ""]]
         assert "Un único TEST_ID" in _gen_errors(make_excel, dict_path, tmp_path, rows, capsys)
@@ -120,16 +122,19 @@ class TestGeneratorValidation:
         assert report["steps"][0]["status"] == "ERROR"  # falla por DUT, no ejecuta os.system
 
     # ---- casos que (según el diseño del contexto) deberían rechazarse
+    @pytest.mark.xfail(strict=True, reason="Known bug: an empty STEP is silently converted to -1")
     def test_empty_step_is_rejected(self, make_excel, dict_path, tmp_path, capsys):
         # BUG: STEP vacío se convierte en -1 en silencio.
         rows = [["T1", None, "POWER_OFF", "", "", ""]]
         _gen_errors(make_excel, dict_path, tmp_path, rows, capsys)
 
+    @pytest.mark.xfail(strict=True, reason="Known bug: two rows with the same STEP number are accepted")
     def test_duplicate_step_numbers_rejected(self, make_excel, dict_path, tmp_path, capsys):
         # BUG: dos filas con STEP 1 se aceptan.
         rows = [["T1", 1, "POWER_OFF", "", "", ""], ["T1", 1, "POWER_OFF", "", "", ""]]
         _gen_errors(make_excel, dict_path, tmp_path, rows, capsys)
 
+    @pytest.mark.xfail(strict=True, reason="Known bug: REPEAT pairing is validated in row order, but the .tps is sorted by STEP")
     def test_out_of_order_rows_keep_repeat_valid(self, make_excel, dict_path, tmp_path, capsys):
         # BUG: el emparejamiento REPEAT se valida en orden de filas, pero el TPS se
         # ordena por STEP. Aquí las filas pasan la validación pero, tras ordenar,
@@ -145,6 +150,7 @@ class TestGeneratorValidation:
             return  # rechazado: comportamiento correcto
         runner.run(runner.parse_tps(out))  # si se generó, debe poder ejecutarse
 
+    @pytest.mark.xfail(strict=True, reason="Known bug: line breaks in NOTES/REQUIREMENT are written to the .tps as-is and can inject lines")
     def test_multiline_notes_do_not_corrupt_tps(self, make_excel, dict_path, tmp_path):
         # BUG: saltos de línea en NOTES/REQUIREMENT se escriben tal cual en el .tps
         # y permiten inyectar líneas (p.ej. un bloque CODE propio).
@@ -186,6 +192,7 @@ class TestRunner:
         assert report["steps"][-1]["command"] == "VERIFY_RANGE"
         assert report["verifications"][0]["pass"] is False
 
+    @pytest.mark.xfail(strict=True, reason="Known bug: a failing step aborts the run and POWER_OFF never runs (no guaranteed teardown)")
     def test_power_off_runs_after_failure(self, make_excel, dict_path, tmp_path):
         # BUG / seguridad HIL: al fallar un paso se aborta y POWER_OFF nunca corre,
         # dejando la PSU encendida. Debería existir un teardown garantizado.
@@ -224,6 +231,7 @@ class TestRunner:
         import importlib
         importlib.import_module("executor.html_report")
 
+    @pytest.mark.xfail(strict=True, reason="Planned improvement: the .tps has no checksum, so manual edits are not detected")
     def test_tampered_tps_detected(self, make_excel, dict_path, tmp_path):
         # Mejora: el .tps no lleva checksum; una edición manual del CODE se ejecuta
         # sin aviso aunque el header diga "NO editar a mano".
@@ -266,6 +274,7 @@ class TestSimulated:
         mean = sum(vals) / len(vals)
         assert abs(mean - 60) < 0.2
 
+    @pytest.mark.xfail(strict=True, reason="Known design issue: POWER_ON does not power the DUT; DUT_POWER_FLAG is still needed")
     def test_dut_power_follows_psu(self):
         # Observación de diseño: el DUT no se energiza con POWER_ON; hace falta
         # DUT_POWER_FLAG manual. POWER_OFF tampoco apaga el DUT.

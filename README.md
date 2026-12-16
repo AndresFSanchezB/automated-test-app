@@ -1,126 +1,155 @@
 # HIL Framework
 
-Framework HIL (Hardware-in-the-Loop) inspirado en los flujos de verificación HIL de la industria aeronáutica:
+[![Tests](https://github.com/AndresFSanchezB/automated-test-app/actions/workflows/tests.yml/badge.svg)](https://github.com/AndresFSanchezB/automated-test-app/actions/workflows/tests.yml)
 
-**Excel / Editor → Diccionario de comandos → Generador → `.tps` (texto plano con código inline) → Runner → Reporte**
+*Read this in [Spanish](README.es.md).*
 
-El objetivo es que un ingeniero defina un procedimiento de prueba usando comandos **ya caracterizados**, sin escribir código ad-hoc en cada test, y que quede una trazabilidad completa (procedimiento → .tps versionado → reporte con requisitos cubiertos).
+A Hardware-in-the-Loop (HIL) test framework in Python, inspired by the HIL verification workflows used in the aerospace industry:
 
-El prototipo trae todo el hardware simulado (PSU, generador ECG, DUT) para desarrollar y validar el pipeline sin equipos reales. Cambiar a hardware real es reemplazar `command_library/simulated.py` sin tocar el resto.
+**Excel / GUI editor → command dictionary → generator → `.tps` (plain text with inline code) → runner → report**
+
+An engineer writes a test procedure from **already characterized commands** instead of ad-hoc code in every test, and every run leaves full traceability: procedure → versioned `.tps` → report listing the requirements covered.
+
+Highlights:
+
+- **30 commands** declared in one JSON dictionary (instrument control, waits, loops and verifications). The GUI builds its typed, range-checked parameter widgets from it.
+- **Two hardware backends.** Everything runs against simulated instruments (power supply, ECG generator, DUT) by default; with `HIL_BACKEND=arduino` the same procedures drive a real **Arduino UNO R4 WiFi** over USB serial.
+- **A real DUT with its own behavior.** `arduino/PID_DUT` runs a PID controller around a simulated thermal plant and pushes events (`SETTLED`, `OVERSHOOT`, `FAULT`) that the tests wait for and check from the outside.
+- **Regression safety net:** an end-to-end golden test plus 45 unit tests, run by GitHub Actions on every push.
 
 ---
 
-## 1. Requisitos
+## 1. Requirements
 
-- Python 3.10 o superior
-- Windows / Linux / macOS
-
-Instalación de dependencias:
+- Python 3.11 or newer
+- Windows, Linux or macOS
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Esto instala `openpyxl` (Excel I/O) y `PySide6` (GUI).
+This installs `openpyxl` (Excel I/O), `PySide6` and `pyqtgraph` (GUI and live plots) and `pyserial` (only needed for the Arduino backend).
 
 ---
 
-## 2. Estructura del proyecto
+## 2. Project layout
 
 ```
-HIL_Framework/
-├─ command_library/     Implementaciones (simuladas) de PSU, ECG, DUT + ExecutionContext
-├─ dictionary/          commands.json — metadata y plantillas de código por comando
-├─ procedure/           Modelo canónico del procedimiento (ProcedureDoc) + I/O JSON y Excel
-├─ generator/           Excel/ProcedureDoc → validación → .tps
-├─ executor/            Parser y runner del DSL + reporte HTML
-├─ gui/                 App PySide6 con pestañas Editor y Runner
-├─ samples/             Script para construir el Excel de muestra
-├─ tests/               Golden test end-to-end + fixtures
-├─ excel/               Procedimientos .xlsx (entrada opcional)
-├─ generated/           Archivos .tps generados
-├─ procedures/          Procedimientos .hilproc.json (formato nativo del editor)
-├─ reports/             Reportes JSON y HTML de ejecución
+├─ command_library/   Simulated instruments (PSU, ECG generator, DUT), Arduino driver, ExecutionContext
+├─ dictionary/        commands.json: metadata and code template for each command
+├─ procedure/         Canonical procedure model (ProcedureDoc) + JSON and Excel I/O
+├─ generator/         Excel/JSON → validation → .tps
+├─ executor/          .tps parser and runner + HTML report
+├─ gui/               PySide6 app with Editor and Runner tabs
+├─ arduino/           DUT firmware for the Arduino UNO R4 WiFi (HIL_DUT, PID_DUT)
+├─ samples/           Script that builds the sample Excel procedure
+├─ tests/             Golden end-to-end test, unit tests and fixtures
+├─ excel/             .xlsx procedures (optional input)
+├─ procedures/        .hilproc.json procedures (the editor's native format)
+├─ generated/         Generated .tps files
+├─ reports/           JSON and HTML run reports
 └─ requirements.txt
 ```
 
 ---
 
-## 3. Camino rápido con la GUI (recomendado)
+## 3. Quick start with the GUI (recommended)
 
 ```bash
 python -m gui.main
 ```
 
-Se abre una ventana con dos pestañas:
+The window has two tabs.
 
-### Pestaña **Editor**
-Para construir el procedimiento de forma visual.
+### Editor tab
 
-1. Pulsar `+ Fila` para agregar un paso.
-2. En la columna **Comando** elegir el comando del dropdown — se puebla desde `dictionary/commands.json`.
-3. En la columna **Parámetros** aparecen widgets ya tipados (spinbox con límites para números, checkbox para bools, line edit para strings). No hay forma de introducir valores fuera de rango.
-4. Seleccionar varias filas y pulsar `Envolver en REPEAT` para crear un bloque que se ejecuta N veces.
-5. `+ Comentario` agrega filas visuales no ejecutables para organizar el procedimiento.
-6. El panel derecho muestra **el `.tps` que se generaría en vivo** y los **errores de validación**.
-7. `Guardar JSON…` guarda en el formato nativo `.hilproc.json` (versionable en git).
-8. `Exportar Excel…` produce `.xlsx` compatible con el flujo histórico.
-9. `Generar TPS →` valida, escribe el `.tps` y **salta solo a la pestaña Runner** con el archivo cargado.
+Builds a procedure visually.
 
-### Pestaña **Runner**
-Para ejecutar el `.tps` y ver los resultados en vivo.
+1. `+ Fila` adds a step.
+2. The **Comando** column offers a dropdown filled from `dictionary/commands.json`.
+3. The **Parámetros** column shows typed widgets (a spin box with limits for numbers, a checkbox for booleans, a line edit for strings), so out-of-range values cannot be entered.
+4. Select several rows and press `Envolver en REPEAT` to wrap them in a block that runs N times.
+5. `+ Comentario` adds non-executable rows to organize the procedure.
+6. The right panel shows **the `.tps` that would be generated, live**, and the **validation errors**.
+7. `Guardar JSON…` saves the native `.hilproc.json` format (easy to version in git).
+8. `Exportar Excel…` produces an `.xlsx` compatible with the Excel flow.
+9. `Generar TPS →` validates, writes the `.tps` and **switches to the Runner tab** with the file loaded.
 
-1. `Abrir TPS…` carga un archivo (o llega automáticamente desde el Editor).
-2. `Ejecutar` lanza la ejecución en un hilo separado. Cada paso cambia de color:
-   - **Celeste** = RUNNING
-   - **Verde** = PASS
-   - **Rojo** = FAIL
-   - **Amarillo** = ERROR
-3. Las pestañas de la derecha van llenando **Log**, **Mediciones**, **Verificaciones** y **Logs de instrumentos** a medida que avanza.
-4. `Exportar HTML…` / `Exportar JSON…` guarda el reporte.
+### Runner tab
+
+Runs a `.tps` and shows the results live.
+
+1. `Abrir TPS…` loads a file (or it arrives from the Editor).
+2. `Ejecutar` runs it in a separate thread. Each step changes color:
+   - **Light blue** = RUNNING
+   - **Green** = PASS
+   - **Red** = FAIL
+   - **Yellow** = ERROR
+3. The tabs on the right fill in **Log**, **Mediciones** (measurements), **Verificaciones** (checks) and **Logs de instrumentos** (instrument logs) as the run progresses.
+4. `Exportar HTML…` / `Exportar JSON…` save the report.
+
+*The user interface is in Spanish.*
 
 ---
 
-## 4. Camino por línea de comandos (sin GUI)
+## 4. Command line (no GUI)
 
-Útil para integración continua o automatización.
+Useful for continuous integration and automation.
 
 ```bash
-# 1. Generar el Excel de muestra
+# 1. Build the sample Excel procedure
 python samples/build_sample_excel.py
 
-# 2. Generar el .tps desde el Excel + diccionario
+# 2. Generate the .tps from the Excel file (or --json for a .hilproc.json) and the dictionary
 python -m generator.tps_generator \
     --excel excel/ECG_001.xlsx \
     --dictionary dictionary/commands.json \
     --output generated/ECG_001.tps
 
-# 3. Ejecutar el .tps (produce JSON y HTML)
+# 3. Run the .tps (writes JSON and HTML reports)
 python -m executor.tps_runner \
     --tps generated/ECG_001.tps \
     --report reports/ECG_001_report.json \
     --html reports/ECG_001_report.html
 ```
 
-El runner devuelve exit code `0` si el test fue **PASS**, `1` si fue **FAIL** o **ERROR** — listo para pipelines CI.
+The runner exits with code `0` when the test **PASSES** and `1` on **FAIL** or **ERROR**, so it drops straight into a CI pipeline.
 
 ---
 
-## 5. Formato `.tps`
+## 5. Running against real hardware (Arduino UNO R4 WiFi)
 
-Es texto plano (abrible en Notepad) con un DSL propio: metadata en cabecera, pasos con `STEP N: … END_STEP`, cada paso lleva el código ya expandido con los parámetros sustituidos. Soporta bloques `REPEAT` con `CONTROL: BEGIN_REPEAT` / `END_REPEAT`.
+1. Flash `arduino/PID_DUT/PID_DUT.ino` to the board (Arduino IDE or `arduino-cli`; the CLI binary is not included in the repository).
+2. Select the backend and the serial port:
 
-Ver `tests/golden/expected.tps` para un ejemplo canónico.
+   ```bash
+   # Windows (PowerShell)
+   $env:HIL_BACKEND = "arduino"; $env:HIL_SERIAL_PORT = "COM3"
+   # Linux / macOS
+   export HIL_BACKEND=arduino HIL_SERIAL_PORT=/dev/ttyACM0
+   ```
+
+3. Generate and run a hardware procedure, for example `procedures/PID_HIL_001.hilproc.json`: handshake, convergence to the setpoint, the pushed `SETTLED` event, an ambient-temperature disturbance, recovery and `STOP → IDLE`.
+
+The protocol is ASCII over USB serial at 115200 baud: the DUT answers `OK`, `OK: <data>` or `ERR: <reason>`, and pushes `EVENT:<kind>[:<data>]` lines on its own. A background reader thread in `command_library/arduino_dut.py` routes replies to a queue and timestamps events so tests can wait for them. `arduino/HIL_DUT` is a simpler firmware that exposes GPIO, ADC, PWM and the internal temperature sensor as commands.
 
 ---
 
-## 6. Agregar un comando nuevo
+## 6. The `.tps` format
 
-1. **Declararlo en `dictionary/commands.json`**:
+Plain text (it opens in Notepad) with its own DSL: metadata in a header, steps as `STEP N: … END_STEP`, and each step carrying its code already expanded with the parameters substituted. `REPEAT` blocks use `CONTROL: BEGIN_REPEAT` / `END_REPEAT`.
+
+See `tests/golden/expected.tps` for a canonical example.
+
+---
+
+## 7. Adding a command
+
+1. **Declare it in `dictionary/commands.json`:**
 
    ```json
    "SET_CURRENT_LIMIT": {
-     "description": "Fija el límite de corriente de la PSU.",
+     "description": "Sets the PSU current limit.",
      "parameters": [
        {"name": "amps", "type": "float", "required": true, "unit": "A", "min": 0.0, "max": 5.0}
      ],
@@ -129,7 +158,7 @@ Ver `tests/golden/expected.tps` para un ejemplo canónico.
    }
    ```
 
-2. **Implementar el método** en `command_library/simulated.py` (o en el driver real que lo reemplace):
+2. **Implement the method** in `command_library/simulated.py` (or in the real driver):
 
    ```python
    def set_current_limit(self, amps: float) -> None:
@@ -139,64 +168,76 @@ Ver `tests/golden/expected.tps` para un ejemplo canónico.
        self.log.append(f"PSU current limit = {amps} A")
    ```
 
-El Editor tomará el comando automáticamente (dropdown + widget tipado para `amps` con rango 0–5 A). No se requiere tocar GUI ni runner.
+The editor picks the command up automatically (a dropdown entry plus a typed widget for `amps` limited to 0–5 A). The GUI and the runner need no changes.
 
 ---
 
-## 7. Reemplazar hardware simulado por hardware real
+## 8. Tests
 
-El `.tps` y el diccionario **no dependen** de los drivers. Basta con:
+### Golden test
 
-1. Reescribir las clases de `command_library/simulated.py` para hablar con los instrumentos reales (PySerial, PyVISA/SCPI, GPIB, Ethernet, lo que corresponda). Mantener la misma **interfaz** (mismos métodos, mismas firmas).
-2. Opcionalmente, agregar un flag o variable de entorno para elegir entre backend simulado y real.
+Runs the whole pipeline end to end and reproducibly (fixed seed for the DUT's random noise), in four phases:
 
-Todos los `.tps` y procedimientos existentes seguirán funcionando.
-
----
-
-## 8. Golden test
-
-El golden test verifica el pipeline de principio a fin de forma reproducible (semilla fija en el RNG del DUT). Se usa como:
-
-- **Test de regresión**: cualquier cambio no intencional en el generador, el runner, el diccionario o las plantillas se detecta inmediatamente.
-- **Documentación ejecutable**: lee las cuatro fases y sabés exactamente qué garantiza el framework.
+1. **JSON parsing:** loads `tests/golden/input.hilproc.json` and checks the step count and types.
+2. **.tps generation:** validates against the dictionary and compares the normalized `.tps` (no timestamps or absolute paths) with `tests/golden/expected.tps`.
+3. **Reproducible run:** runs the `.tps` with the real runner and compares a summary of the report (status, steps, measurements, rounded values, checks) with `tests/golden/expected_summary.json`.
+4. **HTML report:** renders the report and checks that its key sections are present.
 
 ```bash
-# Verificar (debería pasar siempre)
-python tests/golden_test.py
-
-# Refrescar los fixtures a propósito, después de cambiar algo intencionalmente
-python tests/golden_test.py --update
+python tests/golden_test.py            # verify (should always pass)
+python tests/golden_test.py --update   # refresh the fixtures after an intentional change
 ```
 
-Nunca correr `--update` sin inspeccionar el diff en git — es la forma de que el humano apruebe el cambio.
+Never run `--update` without reviewing the diff in git: that review is how a human approves the change.
 
-Fixtures en `tests/golden/`:
-- `input.hilproc.json` — procedimiento canónico que alimenta el test.
-- `expected.tps` — `.tps` esperado (normalizado, sin timestamps).
-- `expected_summary.json` — resumen de ejecución esperado (status, mediciones redondeadas, verificaciones).
-
----
-
-## 9. Comandos útiles de desarrollo
+### Unit tests
 
 ```bash
-# Smoke test del runner (headless, sin GUI)
+pip install pytest
+python -m pytest
+```
+
+45 tests cover parameter parsing, generator validation (including code injection through string parameters), the runner and the simulated instruments. Nine of them document known bugs and are marked `xfail(strict=True)`: they show up as expected failures, and once a bug is fixed its test passes and pytest asks for the marker to be removed. See [Known issues](#10-known-issues-and-limitations).
+
+GitHub Actions runs the golden test and the unit tests on Python 3.11 and 3.13 on every push.
+
+### GUI smoke tests (headless)
+
+```bash
 python gui/_smoke_test.py
-
-# Smoke test completo del editor (headless)
 python -X utf8 gui/_editor_smoke_test.py
-
-# Lanzar la GUI
-python -m gui.main
 ```
 
 ---
 
-## 10. Limitaciones conocidas (v1)
+## 9. Adding a hardware backend
 
-- `REPEAT` no admite anidamiento (`REPEAT` dentro de otro `REPEAT`). El generador lo valida y rechaza.
-- Un único `TEST_ID` por archivo `.tps`.
-- No hay `IF` ni `REPEAT_UNTIL` todavía.
-- Política fail-fast fija: el runner se detiene en el primer FAIL/ERROR.
-- Los drivers de hardware son simulados; no hay integración real con SCPI/PyVISA todavía.
+The `.tps` files and the dictionary **do not depend** on the drivers. To support other instruments (PyVISA/SCPI, GPIB, Ethernet):
+
+1. Write a driver with the same **interface** (same methods and signatures) as the simulated classes.
+2. Attach it in `ExecutionContext`, selected through an environment variable, as the Arduino backend does.
+
+Existing `.tps` files and procedures keep working.
+
+---
+
+## 10. Known issues and limitations
+
+Known bugs, each one pinned by an `xfail` test in `tests/test_framework.py`:
+
+- Duplicate parameter keys are silently overwritten (the last one wins).
+- Rows with different `TEST_ID`s are not rejected with a clear error.
+- An empty `STEP` is silently converted to `-1`, and two rows with the same `STEP` number are accepted.
+- `REPEAT` pairing is validated in row order, but the `.tps` is sorted by `STEP`, so out-of-order rows can produce an invalid file.
+- Line breaks in `NOTES`/`REQUIREMENT` are written to the `.tps` as-is and can inject lines.
+- A failing step aborts the run and `POWER_OFF` never runs: there is no guaranteed teardown yet.
+- `POWER_ON` does not power the simulated DUT; `DUT_POWER_FLAG` is still needed.
+- The `.tps` has no checksum, so manual edits are not detected.
+
+Limitations of v1:
+
+- `REPEAT` cannot be nested; the generator rejects it.
+- One `TEST_ID` per `.tps` file.
+- No `IF` or `REPEAT_UNTIL` yet.
+- Fixed fail-fast policy: the runner stops at the first FAIL or ERROR.
+- Real hardware support is limited to the Arduino backend; there is no SCPI/PyVISA driver yet.
